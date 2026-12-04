@@ -46,7 +46,8 @@ func TestAnalyzer(t *testing.T) {
 		{dir: "oscreatetemp/nottestfiles"},
 		{dir: "oscreatetemp/disable", options: map[string]string{"oscreatetemp": "false"}},
 
-		{dir: "bodyless/basic", options: map[string]string{"ostempdir": "true"}},
+		{dir: "bodyless/linkname", options: map[string]string{"ostempdir": "true"}},
+		{dir: "bodyless/typecheck", options: map[string]string{"ostempdir": "true"}},
 	}
 
 	for _, test := range testCases {
