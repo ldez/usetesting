@@ -1,0 +1,9 @@
+package nottestfiles
+
+import "testing"
+
+func BenchmarkHelper(b *testing.B) {
+	for b.Loop() { // want `b\.N loop could be replaced by b\.Loop\(\) in BenchmarkHelper`
+		_ = 1
+	}
+}

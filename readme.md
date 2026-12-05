@@ -47,6 +47,11 @@ linters:
         # Disabled if Go < 1.24.
         # Default: false
         context-todo: true
+
+        # Enable/disable `b.Loop()` detections.
+        # Disabled if Go < 1.24.
+        # Default: false
+        b-loop: true
 ```
 
 ### As a CLI
@@ -61,6 +66,8 @@ usetesting: Reports uses of functions with replacement inside the testing packag
 Usage: usetesting [-flag] [package]
 
 Flags:
+  -bloop
+        Enable/disable b.Loop() detections (default false)
   -contextbackground
         Enable/disable context.Background() detections (default true)
   -contexttodo
@@ -206,8 +213,28 @@ func TestExample(t *testing.T) {
 }
 ```
 
+### `testing.B.Loop` (Go >= 1.24)
+
+```go
+func BenchmarkExample(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		// ...
+	}
+}
+```
+
+It can be replaced by:
+
+```go
+func BenchmarkExample(b *testing.B) {
+	for b.Loop() {
+		// ...
+	}
+}
+```
+
 ## References
 
 - https://tip.golang.org/doc/go1.15#testingpkgtesting (`TempDir`)
 - https://tip.golang.org/doc/go1.17#testingpkgtesting (`SetEnv`)
-- https://tip.golang.org/doc/go1.24#testingpkgtesting (`Chdir`, `Context`)
+- https://tip.golang.org/doc/go1.24#testingpkgtesting (`Chdir`, `Context`, `Loop`)

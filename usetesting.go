@@ -46,6 +46,7 @@ type analyzer struct {
 	osTempDir         bool
 	osSetenv          bool
 	osCreateTemp      bool
+	bLoop             bool
 
 	fieldNames []string
 
@@ -83,12 +84,13 @@ func NewAnalyzer() *analysis.Analyzer {
 	a.Flags.BoolVar(&l.osSetenv, "ossetenv", false, "Enable/disable os.Setenv() detections")
 	a.Flags.BoolVar(&l.osTempDir, "ostempdir", false, "Enable/disable os.TempDir() detections")
 	a.Flags.BoolVar(&l.osCreateTemp, "oscreatetemp", true, `Enable/disable os.CreateTemp("", ...) detections`)
+	a.Flags.BoolVar(&l.bLoop, "bloop", false, "Enable/disable b.Loop() detections")
 
 	return a
 }
 
 func (a *analyzer) run(pass *analysis.Pass) (any, error) {
-	if !a.contextBackground && !a.contextTodo && !a.osChdir && !a.osMkdirTemp && !a.osSetenv && !a.osTempDir && !a.osCreateTemp {
+	if !a.contextBackground && !a.contextTodo && !a.osChdir && !a.osMkdirTemp && !a.osSetenv && !a.osTempDir && !a.osCreateTemp && !a.bLoop {
 		return nil, nil
 	}
 
@@ -151,6 +153,16 @@ func (a *analyzer) checkFunc(pass *analysis.Pass, ft *ast.FuncType, block *ast.B
 
 		case *ast.CallExpr:
 			return !a.reportCallExpr(pass, v, fnInfo)
+
+		case *ast.ForStmt:
+			if geGo124 && a.bLoop {
+				a.reportForStmt(pass, v, block, fnInfo)
+			}
+
+		case *ast.RangeStmt:
+			if geGo124 && a.bLoop {
+				a.reportRangeStmt(pass, v, block, fnInfo)
+			}
 		}
 
 		return true
